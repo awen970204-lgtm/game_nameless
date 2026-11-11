@@ -158,7 +158,7 @@ public class EventUI : MonoBehaviour
     {
         panel.SetActive(true);
         eventPanel.SetActive(true);
-        GamecharacterControl.CanMove = false;
+        // GamecharacterControl.CanMove = false;
         lastEventData = data;
         InEvent = true;
 

@@ -128,6 +128,8 @@ public class FloorManager : MonoBehaviour
         backgroundPanel.SetActive(true);
         floorNumberText.gameObject.SetActive(true);
         choiceTransform.gameObject.SetActive(true);
+
+        Debug.Log($"loading floor {nowFloor}");
     }
 
     private static List<FloorEventEntry> RollDifferentCategoryEvents
