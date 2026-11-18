@@ -3,6 +3,8 @@ using UnityEngine.UI;
 using System.Collections.Generic;
 using System.Collections;
 using TMPro;
+using System.Linq;
+using Unity.VisualScripting;
 
 public enum TeamID { Team1, Team2, Enemy }
 public enum ActionType
@@ -12,6 +14,12 @@ public enum ActionType
     Skill,
     PassiveSkill,
     ContinuedEffect,
+}
+[System.Serializable]
+public class HoldingEffectEntrys
+{
+    public EffectInstance EffectSource;
+    public List<EffectEntry> effectEntry;
 }
 // 掛在玩家上
 public class CharacterHealth : MonoBehaviour
@@ -67,6 +75,9 @@ public class CharacterHealth : MonoBehaviour
     [HideInInspector] public List<Skill> currentSkills = new List<Skill>();
     [HideInInspector] public List<PassiveSkill> currentPassiveSkills = new List<PassiveSkill>();
     [HideInInspector] public int DrawCardAtTurnStart = 1;
+
+    [HideInInspector] public List<HoldingEffectEntrys> ActingEffectEntrys 
+        = new List<HoldingEffectEntrys>();
 
     // 判定用數值
     [HideInInspector] public List<Skill> invalidSkills = new List<Skill>();
@@ -362,6 +373,53 @@ public class CharacterHealth : MonoBehaviour
 
         TurnManager.Instance.RaiseAnyConsumeHP(this);
     }
+    public void CheckActingEffects() // 確認持續生效的效果
+    {
+        var (pendingMaxHP,
+             pendingAttact,
+             pendingDefense,
+             pendingHealPower,
+             pendingDamageMultiplier,
+             pendingDamageReduction)
+         = ( character_data.characterMaxHP,
+             character_data.attackPower,
+             character_data.defense,
+             character_data.healPower,
+             character_data.damageMultiplier,
+             character_data.damageReduction);
+
+        foreach(var AE in ActingEffectEntrys)
+        {
+            foreach(var effectEntry in AE.effectEntry)
+            {
+                foreach(var effect in effectEntry.effects)
+                {
+                    switch (effect.effectType)
+                    {
+                        case EffectType.ChangeMaxHP:
+                            pendingMaxHP += effect.value;
+                            break;
+                    }
+                }
+            }
+        }
+    }
+    private bool ImmuneDamage()
+    {
+        foreach(var AE in ActingEffectEntrys)
+        {
+            foreach(var effectEntry in AE.effectEntry)
+            {
+                foreach(var effect in effectEntry.effects)
+                {
+                    if (effect.effectType == EffectType.ImmuneDamage)
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     // 技能
     public void ChangeSkillTime(Skill skill, int time)
     {

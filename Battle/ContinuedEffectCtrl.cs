@@ -121,6 +121,7 @@ public class ContinuedEffectCtrl : MonoBehaviour
             activeEffects.Add(newInstance);
             createEffect(newInstance);
             OnEffectGot?.Invoke(newInstance, self);
+            AddActingEffects(newInstance, effect.holdingEffectEntrys);
         }
     }
     private void createEffect(EffectInstance effect) // 產生圖標
@@ -140,6 +141,17 @@ public class ContinuedEffectCtrl : MonoBehaviour
         {
             Destroy(CE.gameObject);
         }
+    }
+    private void AddActingEffects(EffectInstance effect,
+         List<EffectEntry> effectEntries) // 添加持續生效的效果
+    {
+        HoldingEffectEntrys Acting = new HoldingEffectEntrys
+        {
+            EffectSource = effect,
+            effectEntry = effectEntries
+        };
+        self.ActingEffectEntrys.Add(Acting);
+        self.CheckActingEffects();
     }
 
     public IEnumerator LoseContinueEffect(ContinuedEffect continuedEffect) // 解除效果

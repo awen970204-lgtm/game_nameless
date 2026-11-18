@@ -38,6 +38,10 @@ public enum EffectType
     // 召喚
     SummonTeammate,
     SummonEnemy,
+    // 免疫
+    ImmuneDamage,
+    ImmuneBenefit,
+    ImmuneHarm,
 }
 public enum TargetValue
 {

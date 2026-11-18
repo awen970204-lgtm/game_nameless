@@ -43,5 +43,6 @@ public class ContinuedEffect : ScriptableObject
     public int Duration;
     public bool LimitedTimes = true;
     public int TriggerTimes;
+    public List<EffectEntry> holdingEffectEntrys;
     public List<ContinuedEffectEntry> continuedEffectEntrys;
 }
