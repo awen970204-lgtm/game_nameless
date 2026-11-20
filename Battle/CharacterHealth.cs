@@ -546,7 +546,22 @@ public class CharacterHealth : MonoBehaviour
             foreach(var effectEntry in AE.effectEntry)
             {
                 if (effectEntry.holdingEffectTType == type)
-                    return true;
+                {
+                    if (effectEntry.consumeTimes && AE.EffectSource != null)
+                    {
+                        int times = 
+                            effectCtrl.activeEffects.Find(e => e == AE.EffectSource).triggerCount;
+                        if (times >= AE.EffectSource.effectData.TriggerTimes 
+                            && AE.EffectSource.effectData.LimitedTimes)
+                        {
+                            continue;
+                        }
+
+                        AE.EffectSource.triggerCount += 1;
+                        return true;
+                    }
+                    else return true;
+                }
             }
         }
         return false;
