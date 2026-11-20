@@ -143,9 +143,9 @@ public class ContinuedEffectCtrl : MonoBehaviour
         }
     }
     private void AddActingEffects(EffectInstance effect,
-         List<EffectEntry> effectEntries) // 添加持續生效的效果
+         List<HoldingEffect> effectEntries) // 添加持續生效的效果
     {
-        HoldingEffectEntrys Acting = new HoldingEffectEntrys
+        HoldingEffectEntry Acting = new HoldingEffectEntry
         {
             EffectSource = effect,
             effectEntry = effectEntries
@@ -174,6 +174,8 @@ public class ContinuedEffectCtrl : MonoBehaviour
         {
             activeEffects.Remove(effectInstance);
             RemoveEffect(effectInstance);
+            self.ActingEffectEntrys.RemoveAll(e => e.EffectSource == effectInstance);
+            self.CheckActingEffects();
         }
     }
 

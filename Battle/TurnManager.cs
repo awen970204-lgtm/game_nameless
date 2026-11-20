@@ -306,16 +306,20 @@ public class TurnManager : MonoBehaviour
         skillUseCounter.Clear();
         Remake();
 
-        if (overActionPlayer == 0 || overActionPlayer > 2)
+        if (overActionPlayer == 0 || overActionPlayer >= 2)
         {
             overActionPlayer = 0;
             foreach(var c in player1.playerCharacters)
             {
-                actingPlayer?.DrawCard(c.DrawCardAtTurnStart);
+                if (player1 != null)
+                    player1.DrawCard(c.DrawCardAtTurnStart);
+                else Debug.Log("No acting character");
             }
             foreach(var c in player2.playerCharacters)
             {
-                actingPlayer?.DrawCard(c.DrawCardAtTurnStart);
+                if (player2 != null)
+                    player2.DrawCard(c.DrawCardAtTurnStart);
+                else Debug.Log("No acting character");
             }
         }
         

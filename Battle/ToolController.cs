@@ -59,6 +59,7 @@ public class ToolController : MonoBehaviour
         CharacterHealth.OnLoseSkill += HandleLoseSkill;
         CharacterHealth.OnGetPassiveSkill += HandleGetPassiveSkill;
         CharacterHealth.OnLosePassiveSkill += HandleLosePassiveSkill;
+        CharacterHealth.ImmuneDamage += HandleImmuneDamage;
     }
     void OnDisable()
     {
@@ -86,6 +87,7 @@ public class ToolController : MonoBehaviour
         CharacterHealth.OnLoseSkill -= HandleLoseSkill;
         CharacterHealth.OnGetPassiveSkill -= HandleGetPassiveSkill;
         CharacterHealth.OnLosePassiveSkill -= HandleLosePassiveSkill;
+        CharacterHealth.ImmuneDamage -= HandleImmuneDamage;
     }
 
     public void ClickToolbar()
@@ -248,6 +250,11 @@ public class ToolController : MonoBehaviour
         if (!effect.effectData.logMessage) return;
         string acting = $"<color=#0080FF>{act.character_data.characterName}(P{act.ownerPlayer.Player_nunber})</color>";
         WriteReport($" {acting} 失去了持續效果:\n <color=#FFDD55>{effect.effectData.EffectName}</color>");
+    }
+
+    private void HandleImmuneDamage(CharacterHealth injured)
+    {
+        WriteReport($"{injured.character_data.characterName} 免疫了傷害");
     }
 
     private void WriteReport(string text)

@@ -8,6 +8,29 @@ public class ContinuedEffectEntry
     public TriggerTime triggerTime;
     public EffectEntry effectEntry;
 }
+[System.Serializable]
+public class HoldingEffect
+{
+    public HoldingEffectTType holdingEffectTType;
+    public List<NeedState> targetNeeds;
+    public ValueEntry targetValueEntry;
+    public int value = 1;
+    public float multiplier = 1f;
+    public bool consumeTimes = false;
+}
+public enum HoldingEffectTType
+{
+    None,
+    ImmuneDamage,
+    ImmuneBenefit,
+    ImmuneHarm,
+    ChangeMaxHP,
+    ChangeAttackPower,
+    ChangeDamageMultiplier,
+    ChangeHealPower,
+    ChangeDefense,
+    ChangeDamageReduction,
+}
 
 public enum EffectTendency
 {
@@ -43,6 +66,6 @@ public class ContinuedEffect : ScriptableObject
     public int Duration;
     public bool LimitedTimes = true;
     public int TriggerTimes;
-    public List<EffectEntry> holdingEffectEntrys;
+    public List<HoldingEffect> holdingEffectEntrys;
     public List<ContinuedEffectEntry> continuedEffectEntrys;
 }

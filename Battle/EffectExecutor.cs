@@ -122,28 +122,28 @@ public static class EffectExecutor
                 break;
             // 角色數值
             case EffectType.ChangeAttackPower:
-                target.currentAttackPower += value;
+                target.ChangeAttackPower(value);
                 target.AttackPowerText.text = $"{target.currentAttackPower}";
                 break;
             case EffectType.ChangeHealPower:
-                target.currentHealPower += value;
+                target.ChangeHealPower(value);
                 break;
             case EffectType.ChangeDefense:
-                target.currentDefense += value;
+                target.ChangeDefense(value);
                 target.DefenseText.text = $"{target.currentDefense}";
                 break;
             case EffectType.ChangeDamageMultiplier:
-                target.currentDamageMultiplier = Mathf.Max(target.currentDamageMultiplier + value, 0);
+                target.ChangeDamageMultiplier(value);
                 break;
             case EffectType.ChangeDamageReduction:
-                target.currentDamageReduction += value;
+                target.ChangeDamageReduction(value);
                 break;
             case EffectType.GetContinuedEffect:
                 if (effect.continuedEffect != null)
                 {
                     for(int i = 0 ; i < value; i++)
                     {
-                        yield return target.effectCtrl.AddContinueEffect(effect.continuedEffect);
+                        yield return target.ReadyToAddContinueEffect(effect.continuedEffect);
                     }
                 }
                 break;
@@ -204,7 +204,8 @@ public static class EffectExecutor
                 break;
             case TargetValue.HoldContinuedEffect:
                 targetValue = ch.effectCtrl.activeEffects
-                    .Where(e => e.effectData.EffectName == targetEntry.continuedEffect.EffectName).ToList().Count;
+                    .Where(e => e.effectData.EffectName == targetEntry.continuedEffect.EffectName)
+                    .ToList().Count;
                 break;
             case TargetValue.Attact:
                 targetValue = ch.currentAttackPower;
