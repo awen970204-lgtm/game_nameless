@@ -71,7 +71,7 @@ public enum Limit
 // 檢查限制
 public static class LimitChecker
 {
-    public static bool Limited(List<NeedState> needStates, CharacterHealth trigger, CharacterHealth acting)
+    public static bool Limited(List<NeedState> needStates, CharacterHealth target, CharacterHealth acting)
     {
         if (needStates == null || needStates.Count == 0)
             return false;
@@ -79,7 +79,7 @@ public static class LimitChecker
         bool limited = false;
         foreach(var need in needStates)
         {
-            if (!CheckLimit(need, trigger, acting))
+            if (!CheckLimit(need, target, acting))
             {
                 limited = true;
                 break;
@@ -87,7 +87,7 @@ public static class LimitChecker
         }
         return limited;
     }
-    public static bool CheckLimit(NeedState need, CharacterHealth trigger, CharacterHealth acting)
+    public static bool CheckLimit(NeedState need, CharacterHealth target, CharacterHealth acting)
     {
         CharacterHealth ch = null;
         switch (need.valueTarget)
@@ -96,13 +96,13 @@ public static class LimitChecker
                 ch = acting;
                 break;
             case EffectiveTarget.target:
-                ch = trigger;
+                ch = target;
                 break;
         }
         if (ch == null) return false;
 
-        int MinLimit = EffectExecutor.GetValue(need.min_targetValue, trigger, acting) + need.minLimit;
-        int MaxLimit = EffectExecutor.GetValue(need.max_targetValue, trigger, acting) + need.maxLimit;
+        int MinLimit = EffectExecutor.GetValue(need.min_targetValue, target, acting) + need.minLimit;
+        int MaxLimit = EffectExecutor.GetValue(need.max_targetValue, target, acting) + need.maxLimit;
         int totalStack = 0;
         if (need.continuedEffect != null)
         {

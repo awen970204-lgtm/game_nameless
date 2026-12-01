@@ -11,7 +11,8 @@ public class ContinuedEffectEntry
 [System.Serializable]
 public class HoldingEffect
 {
-    public HoldingEffectTType holdingEffectTType;
+    public HoldingEffectTType holdingEffectType;
+    public Trigger_Character targetValueCharacter;
     public List<NeedState> targetNeeds;
     public ValueEntry targetValueEntry;
     public int value = 1;
@@ -21,24 +22,25 @@ public class HoldingEffect
 public enum HoldingEffectTType
 {
     None,
-    ImmuneDamage,
-    ImmuneBenefit,
-    ImmuneHarm,
     ChangeMaxHP,
     ChangeAttackPower,
     ChangeDamageMultiplier,
     ChangeHealPower,
     ChangeDefense,
     ChangeDamageReduction,
+    ImmuneBenefit,
+    ImmuneHarm,
+    ImmuneDamage,
+    ImmuneConsumeHP,
 }
 
-public enum EffectTendency
+public enum EffectTendency // 效果傾向
 {
     None,
     Beneficial,
     harmful
 }
-public enum StackType
+public enum StackType // 疊加方式(未添加)
 {
     Refresh,
     Overlay,
@@ -57,15 +59,18 @@ public class ContinuedEffect : ScriptableObject
     public string Introduse;
 
     public EffectTendency tendency;
+    public bool CanImmune = true;
     public bool Removable = true;
-    public int MaxOverlay = 1;
-    public bool endable = true;
-    public bool logMessage = true;
 
-    public Trigger_Character endtrigger;
-    public int Duration;
+    public int MaxOverlay = 1;
+    public int Duration = 1;
+    public bool endable = true;
+    public bool endBySelf = true;
+
     public bool LimitedTimes = true;
     public int TriggerTimes;
+
+    public bool logMessage = true;
     public List<HoldingEffect> holdingEffectEntrys;
     public List<ContinuedEffectEntry> continuedEffectEntrys;
 }

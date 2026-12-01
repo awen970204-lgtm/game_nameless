@@ -365,7 +365,7 @@ public class CharacterHealth : MonoBehaviour
     {
         HoldingEffect holdingEffect = new HoldingEffect
         {
-            holdingEffectTType = HoldingEffectTType.ChangeMaxHP,
+            holdingEffectType = HoldingEffectTType.ChangeMaxHP,
             value = amount,
             multiplier = 1,
             consumeTimes = false
@@ -388,6 +388,13 @@ public class CharacterHealth : MonoBehaviour
     }
     public void ConsumeHP(int amount)// 消耗血量
     {
+        if (HasHoldingEffectType(HoldingEffectTType.ImmuneConsumeHP))
+        {
+            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+            Debug.Log($"character{character_data.characterName} 免疫了消耗血量");
+            return;
+        }
+
         currentHealth -= amount;
         currentHealth = Mathf.Clamp(currentHealth, -currentMaxHP, currentMaxHP);
         // 顯示變化
@@ -400,7 +407,7 @@ public class CharacterHealth : MonoBehaviour
     {
         HoldingEffect holdingEffect = new HoldingEffect
         {
-            holdingEffectTType = HoldingEffectTType.ChangeAttackPower,
+            holdingEffectType = HoldingEffectTType.ChangeAttackPower,
             value = amount,
             multiplier = 1,
             consumeTimes = false
@@ -417,7 +424,7 @@ public class CharacterHealth : MonoBehaviour
     {
         HoldingEffect holdingEffect = new HoldingEffect
         {
-            holdingEffectTType = HoldingEffectTType.ChangeHealPower,
+            holdingEffectType = HoldingEffectTType.ChangeHealPower,
             value = amount,
             multiplier = 1,
             consumeTimes = false
@@ -434,7 +441,7 @@ public class CharacterHealth : MonoBehaviour
     {
         HoldingEffect holdingEffect = new HoldingEffect
         {
-            holdingEffectTType = HoldingEffectTType.ChangeDefense,
+            holdingEffectType = HoldingEffectTType.ChangeDefense,
             value = amount,
             multiplier = 1,
             consumeTimes = false
@@ -451,7 +458,7 @@ public class CharacterHealth : MonoBehaviour
     {
         HoldingEffect holdingEffect = new HoldingEffect
         {
-            holdingEffectTType = HoldingEffectTType.ChangeDamageMultiplier,
+            holdingEffectType = HoldingEffectTType.ChangeDamageMultiplier,
             value = 1,
             multiplier = amount,
             consumeTimes = false
@@ -468,7 +475,7 @@ public class CharacterHealth : MonoBehaviour
     {
         HoldingEffect holdingEffect = new HoldingEffect
         {
-            holdingEffectTType = HoldingEffectTType.ChangeDamageReduction,
+            holdingEffectType = HoldingEffectTType.ChangeDamageReduction,
             value = 1,
             multiplier = amount,
             consumeTimes = false
@@ -501,33 +508,69 @@ public class CharacterHealth : MonoBehaviour
         {
             foreach(var effectEntry in AE.effectEntry)
             {
-                if (LimitChecker.Limited(effectEntry.targetNeeds, this, this))
-                    continue;
-                
-                float targetValue = 
-                    EffectExecutor.GetValue(effectEntry.targetValueEntry, this, this);
-                
-                float finalValue = effectEntry.value * effectEntry.multiplier + targetValue;
-                switch(effectEntry.holdingEffectTType)
+                List<CharacterHealth> targets = new List<CharacterHealth>();
+                switch(effectEntry.targetValueCharacter)
                 {
-                    case HoldingEffectTType.ChangeMaxHP:
-                        pendingMaxHP += Mathf.RoundToInt(finalValue);
+                    case Trigger_Character.Self:
+                        targets.Add(this);
                         break;
-                    case HoldingEffectTType.ChangeAttackPower:
-                        pendingAttact += Mathf.RoundToInt(finalValue);
+                    case Trigger_Character.teammate:
+                        targets.AddRange(ownerPlayer.playerCharacters);
+                        targets.Remove(this);
                         break;
-                    case HoldingEffectTType.ChangeDamageMultiplier:
-                        pendingDamageMultiplier += finalValue;
+                    case Trigger_Character.otherTeammate:
+                        targets.AddRange(ownerPlayer.playerCharacters);
+                        targets.Remove(this);
                         break;
-                    case HoldingEffectTType.ChangeHealPower:
-                        pendingHealPower += Mathf.RoundToInt(finalValue);
+                    case Trigger_Character.summoner:
+                        targets.Add(summoner);
                         break;
-                    case HoldingEffectTType.ChangeDefense:
-                        pendingDefense += Mathf.RoundToInt(finalValue);
+                    case Trigger_Character.Other:
+                        targets.AddRange(TurnManager.Instance.player1.playerCharacters);
+                        targets.AddRange(TurnManager.Instance.player2.playerCharacters);
+                        targets.Remove(this);
                         break;
-                    case HoldingEffectTType.ChangeDamageReduction:
-                        pendingDamageReduction += finalValue;
+                    case Trigger_Character.enemy:
+                        targets.AddRange(TurnManager.Instance.player1.playerCharacters
+                            .Where(c => c.team != team));
+                        targets.AddRange(TurnManager.Instance.player2.playerCharacters
+                            .Where(c => c.team != team));
                         break;
+                    case Trigger_Character.All:
+                        targets.AddRange(TurnManager.Instance.player1.playerCharacters);
+                        targets.AddRange(TurnManager.Instance.player2.playerCharacters);
+                        break;
+                }
+                foreach(var character in targets)
+                {
+                    if (LimitChecker.Limited(effectEntry.targetNeeds, this, character))
+                        continue;
+                    
+                    float targetValue = 
+                        EffectExecutor.GetValue(effectEntry.targetValueEntry, character, this);
+                    
+                    float finalValue = effectEntry.value * effectEntry.multiplier + targetValue;
+                    switch(effectEntry.holdingEffectType)
+                    {
+                        case HoldingEffectTType.ChangeMaxHP:
+                            pendingMaxHP += Mathf.RoundToInt(finalValue);
+                            break;
+                        case HoldingEffectTType.ChangeAttackPower:
+                            pendingAttact += Mathf.RoundToInt(finalValue);
+                            break;
+                        case HoldingEffectTType.ChangeDamageMultiplier:
+                            pendingDamageMultiplier += finalValue;
+                            break;
+                        case HoldingEffectTType.ChangeHealPower:
+                            pendingHealPower += Mathf.RoundToInt(finalValue);
+                            break;
+                        case HoldingEffectTType.ChangeDefense:
+                            pendingDefense += Mathf.RoundToInt(finalValue);
+                            break;
+                        case HoldingEffectTType.ChangeDamageReduction:
+                            pendingDamageReduction += finalValue;
+                            break;
+                    }
                 }
             }
         }
@@ -545,7 +588,7 @@ public class CharacterHealth : MonoBehaviour
         {
             foreach(var effectEntry in AE.effectEntry)
             {
-                if (effectEntry.holdingEffectTType == type)
+                if (effectEntry.holdingEffectType == type)
                 {
                     if (effectEntry.consumeTimes && AE.EffectSource != null)
                     {
@@ -684,19 +727,22 @@ public class CharacterHealth : MonoBehaviour
         if (effect.MaxOverlay <= 0) yield break;
         if (effect.Duration <= 0 && effect.endable) yield break;
 
-        if (HasHoldingEffectType(HoldingEffectTType.ImmuneBenefit) 
-            && effect.tendency == EffectTendency.Beneficial)
+        if (effect.CanImmune)
         {
-            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
-            Debug.Log($"character{character_data.characterName} 免疫了正面效果");
-            yield break;
-        }
-        else if (HasHoldingEffectType(HoldingEffectTType.ImmuneHarm) 
-            && effect.tendency == EffectTendency.harmful)
-        {
-            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
-            Debug.Log($"character{character_data.characterName} 免疫了負面效果");
-            yield break;
+            if (HasHoldingEffectType(HoldingEffectTType.ImmuneBenefit) 
+                && effect.tendency == EffectTendency.Beneficial)
+            {
+                ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+                Debug.Log($"character{character_data.characterName} 免疫了正面效果");
+                yield break;
+            }
+            else if (HasHoldingEffectType(HoldingEffectTType.ImmuneHarm) 
+                && effect.tendency == EffectTendency.harmful)
+            {
+                ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+                Debug.Log($"character{character_data.characterName} 免疫了負面效果");
+                yield break;
+            }
         }
 
         yield return effectCtrl.AddContinueEffect(effect);

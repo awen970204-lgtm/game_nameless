@@ -197,15 +197,12 @@ public class ContinuedEffectCtrl : MonoBehaviour
             // 扣減持續時間
             if (time == TriggerTime.OnRealTurnEnd)
             {
-                switch (effect.effectData.endtrigger)
+                if (effect.effectData.endBySelf)
                 {
-                    case Trigger_Character.Self:
-                        if (acting != self) continue;
-                        break;
-                    case Trigger_Character.Other:
-                        if (acting == self) continue;
-                        break;
+                    if (acting != self) continue;
                 }
+                else if (acting == self) continue;
+                
                 effect.duration--;
                 if (effect.duration <= 0 && effect.effectData.Removable)
                 {

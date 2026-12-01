@@ -75,6 +75,9 @@ public class EffectEntry
 {
     public TargetType targetType;       // 效果對象
     public List<NeedState> targetsNeeds;
+    public int BaseActivationTimes = 1; // 基礎發動次數
+    public ValueEntry ActivationTimeEntry;
+
     public bool NeedChoose = false;     // 是否需要玩家手動選擇
     public bool randomTarget = false;
     public bool canInputValue = false;
@@ -82,9 +85,10 @@ public class EffectEntry
     public bool canCancle = true;       // 是否能取消
     public int maxTargets = 1;          // 目標數上限
     public int minTargets = 0;          // 目標數下限
+
     public List<Effect> effects;        // 對該目標套用的效果
-    public bool randomEffects = false;
-    public int randomCounts;
+    public bool randomEffects = false;  // 隨機執行其中效果
+    public int randomCounts;            // 隨機其中幾個
     public ValueEntry randomCountsEntry;
 }
 // 效果
@@ -93,6 +97,9 @@ public class Effect
 {
     public EffectiveTarget effectTarget;// 生效的目標
     public List<NeedState> targetNeeds;
+    public int BaseActivationTimes = 1; // 基礎生效次數
+    public ValueEntry ActivationTimeEntry;
+
     public EffectType effectType;
     public Skill skill;
     public PassiveSkill passiveSkill;

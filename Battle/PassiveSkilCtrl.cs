@@ -107,7 +107,7 @@ public class PassiveSkilCtrl : MonoBehaviour
                     // 檢查技能前提
                     if (skillTime.passiveNeed != null)
                     {
-                        if (LimitChecker.Limited(skillTime.passiveNeed, trigger, self))
+                        if (LimitChecker.Limited(skillTime.passiveNeed, self, trigger))
                         {
                             Debug.Log($"{skill.skillName}不符合要求");
                             continue;

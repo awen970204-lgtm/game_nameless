@@ -19,16 +19,32 @@ public static class EffectExecutor
             .ToList();
         }
 
-        foreach (var target in targetsCopy)
+        int activeTime = effectEntry.BaseActivationTimes
+            + GetValue(effectEntry.ActivationTimeEntry, user, user);
+        if (activeTime <= 0)
         {
-            yield return null;
-            foreach (var effect in effectsCopy)
+            Debug.Log("總計發動次數不足");
+        }
+
+        for (int i = 0; i < activeTime; i++)
+        {
+            Debug.Log($"發動第{i+1}/{activeTime}次");
+            foreach (var target in targetsCopy)
             {
                 yield return null;
-                if (!LimitChecker.Limited(effect.targetNeeds, target, user))
+                foreach (var effect in effectsCopy)
                 {
-                    yield return ExecuteEffectCoroutine(user, target, effect);
-                    yield return target.SpecialDisplay(effect.special, targetsCopy);
+                    yield return null;
+                    int triggerCount = effect.BaseActivationTimes
+                        + GetValue(effect.ActivationTimeEntry, user, target);
+                    for (int j = 0; j < triggerCount; j++)
+                    {
+                        if (!LimitChecker.Limited(effect.targetNeeds, user, target))
+                        {
+                            yield return ExecuteEffectCoroutine(user, target, effect);
+                            yield return target.SpecialDisplay(effect.special, targetsCopy);
+                        }
+                    }
                 }
             }
         }
@@ -38,7 +54,7 @@ public static class EffectExecutor
     {
         foreach(var need in effect.targetNeeds)
         {
-            if (!LimitChecker.CheckLimit(need, target, user)) yield break;
+            if (!LimitChecker.CheckLimit(need, user, target)) yield break;
         }
         switch(effect.effectTarget)
         {

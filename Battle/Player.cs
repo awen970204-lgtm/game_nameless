@@ -266,7 +266,9 @@ public class Player : MonoBehaviour
             {
                 if (!TurnManager.Instance.CanUseSkill(character, skill))
                     continue;
-                if (LimitChecker.Limited(skill.skillNeed, character, TurnManager.Instance.actingPlayer.playerCharacters[0]))
+                if (LimitChecker.Limited(skill.skillNeed,
+                    TurnManager.Instance.actingPlayer.playerCharacters[0],
+                    character))
                 {
                     continue;
                 }
