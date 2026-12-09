@@ -127,28 +127,18 @@ public class CharacterHealth : MonoBehaviour
         if (character_data == null)
         {
             Debug.LogError("no Character data!");
+            gameObject.SetActive(false);
             return;
         }
         TurnManager.Instance?.Register(this);
         // 綁定角色數值
-        character_Picture.sprite = character_data.characterPicture;
-        character_Picture.enabled = true;
-        character_illustration.sprite = character_data.characterIllustration;
-
-        currentMaxHP = character_data.characterMaxHP;
-        currentHealth = character_data.characterStartHP;
-        currentAttackPower = character_data.attackPower;
-        currentHealPower = character_data.healPower;
-        currentDefense = character_data.defense;
-        currentDamageMultiplier = character_data.damageMultiplier;
-        currentDamageReduction = character_data.damageReduction;
-        DrawCardAtTurnStart = character_data.drawCount;
+        SetCharacterData(character_data);
 
         AttackPowerText.text = $"{currentAttackPower}";
         DefenseText.text = $"{currentDefense}";
         team = ownerPlayer.team;
         
-        CharacterSelectionManager.Instance.SetCharacterLevel(this, level);
+        SetCharacterLevel(level);
         UpdateHealthUI();
     }
     void OnDisable()
@@ -311,6 +301,32 @@ public class CharacterHealth : MonoBehaviour
             TurnManager.Instance?.Unregister(this);
             Debug.Log($"{character_data.characterName} 死亡");
         }
+    }
+
+    private void SetCharacterLevel(int Level) // 設定角色等級
+    {
+        int level = Mathf.Max(1, Level);
+        
+        ChangeMaxHP(level - 1);
+        currentHealth += level - 1;
+
+        ChangeAttackPower((level + 1) / 5);
+        ChangeDefense(level / 5);
+    }
+    private void SetCharacterData(Character character)
+    {
+        character_Picture.sprite = character.characterPicture;
+        character_Picture.enabled = true;
+        character_illustration.sprite = character.characterIllustration;
+
+        currentMaxHP = character.characterMaxHP;
+        currentHealth = character.characterStartHP;
+        currentAttackPower = character.attackPower;
+        currentHealPower = character.healPower;
+        currentDefense = character.defense;
+        currentDamageMultiplier = character.damageMultiplier;
+        currentDamageReduction = character.damageReduction;
+        DrawCardAtTurnStart = character.drawCount;
     }
 
     #region Character Acting

@@ -12,7 +12,19 @@ public enum FloorEventCategory
     Rest,           // 休息點
     Boss            // BOSS 戰
 }
+// 事件包裝
+[CreateAssetMenu(menuName = "Event/FloorEvent")]
+public class FloorEventEntry : ScriptableObject
+{
+    public string entryName;
+    public bool fixedFloor;
+    public int nodeIndex;    // 樓層位置
 
+    public FloorEventCategory category;         // 事件分類
+    public EventData targetEventData;           // 觸發對象
+    public int weight = 10;                     // 隨機抽樣權重
+    public FloorEventCondition condition;       // 前置條件
+}
 // 事件前置條件檢核
 [Serializable]
 public class FloorEventCondition
@@ -95,16 +107,4 @@ public class FloorEventCondition
     }
 }
 
-// 事件包裝
-[CreateAssetMenu(menuName = "Event/FloorEvent")]
-public class FloorEventEntry : ScriptableObject
-{
-    public string entryName;
-    public bool fixedFloor;
-    public int nodeIndex;    // 樓層位置
 
-    public FloorEventCategory category;         // 事件分類
-    public EventData targetEventData;           // 觸發對象
-    public int weight = 10;                     // 隨機抽樣權重
-    public FloorEventCondition condition;       // 前置條件
-}

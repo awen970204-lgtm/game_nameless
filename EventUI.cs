@@ -456,7 +456,7 @@ public class EventUI : MonoBehaviour
                     QuestManager.OverBattles.Add(lastEventBattleData);
                 }
                 // 經驗值
-                int EX = lastEventBattleData.enemys.Length * lastEventBattleData.enemyLevel;
+                int EX = lastEventBattleData.enemys.Count * lastEventBattleData.enemyLevel;
                 StoryModeManager.Instance.GetExperience(TurnManager.playerVictory ? EX * 2 : EX);
 
                 foreach(var over in lastEventBattleData.battleOvers)

@@ -46,6 +46,7 @@ public class FloorManager : MonoBehaviour
 
     public void GameStart() // 遊戲開始
     {
+        Debug.Log("StoryModeStart");
         floorNumber = 0;
         pendingEventEntry = null;
         finishedEventEntries.Clear();
@@ -125,11 +126,11 @@ public class FloorManager : MonoBehaviour
 
         floorNumberText.text = $"day {nowFloor}";
 
+        Debug.Log($"loading floor {nowFloor}");
         backgroundPanel.SetActive(true);
         floorNumberText.gameObject.SetActive(true);
         choiceTransform.gameObject.SetActive(true);
 
-        Debug.Log($"loading floor {nowFloor}");
     }
 
     private static List<FloorEventEntry> RollDifferentCategoryEvents

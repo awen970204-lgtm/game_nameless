@@ -24,7 +24,7 @@ public class GameModeManager : MonoBehaviour
     private static int BattleScene = 1;
     
     [Header("Systems")]
-    public GameObject GameCharacters;
+    // public GameObject GameCharacters;
     public GameObject GameEventUI;
     
     public ToolController toolController;
@@ -52,7 +52,7 @@ public class GameModeManager : MonoBehaviour
     }
     void Start()
     {
-        DontDestroyOnLoad(GameCharacters);
+        // DontDestroyOnLoad(GameCharacters);
         DontDestroyOnLoad(GameEventUI);
         DontDestroyOnLoad(this.gameObject);
     }
@@ -70,7 +70,7 @@ public class GameModeManager : MonoBehaviour
     {
         yield return (LoadScene(BattleScene));
         yield return null;
-        GameCharacters?.SetActive(false);
+        // GameCharacters?.SetActive(false);
         GameEventUI?.SetActive(false);
     }
 
@@ -108,7 +108,7 @@ public class GameModeManager : MonoBehaviour
         yield return null;
         yield return null;
         
-        GameCharacters?.SetActive(true);
+        // GameCharacters?.SetActive(true);
         GameEventUI?.SetActive(true);
 
         EventUI.Instance?.SetStoryMode();
@@ -118,10 +118,10 @@ public class GameModeManager : MonoBehaviour
         // StoryModeManager.cards.AddRange(defaultCards);
         StoryModeManager.Instance?.RemakeLevel();
 
-        if (pendingInitialCharacter != null)
-        {
-            StoryModeManager.Instance?.GetNewMenber(pendingInitialCharacter);
-        }
+        // if (pendingInitialCharacter != null)
+        // {
+        //     StoryModeManager.Instance?.GetNewMenber(pendingInitialCharacter);
+        // }
 
         if (GameCharacterManager.Instance != null)
         {
@@ -146,7 +146,7 @@ public class GameModeManager : MonoBehaviour
         yield return null;
         yield return null;
 
-        GameCharacters?.SetActive(true);
+        // GameCharacters?.SetActive(true);
         GameEventUI?.SetActive(true);
         QuestManager.Instance?.SetStoryMode();
 
@@ -184,7 +184,7 @@ public class GameModeManager : MonoBehaviour
     {
         yield return (LoadScene(BattleScene));
         yield return null;
-        GameCharacters.SetActive(false);
+        // GameCharacters.SetActive(false);
         EventUI.Instance?.BattleBegin(data);
         ToolController.isPause = false;
 
@@ -218,7 +218,7 @@ public class GameModeManager : MonoBehaviour
 
         if (gameMode == GameMode.story && GameStarted)
         {
-            GameCharacterManager.Instance.StorySet();
+            // GameCharacterManager.Instance?.StorySet();
         }
 
         StartCoroutine(FadeOut());
@@ -269,7 +269,7 @@ public class GameModeManager : MonoBehaviour
                 MenuManager.Instance.gameObject.SetActive(true);
             }
 
-            GameCharacters.SetActive(false);
+            // GameCharacters.SetActive(false);
             GameEventUI.SetActive(false);
 
         }
@@ -279,7 +279,7 @@ public class GameModeManager : MonoBehaviour
             yield return LoadScene(EventUI.NowScene);
             yield return null;
 
-            GameCharacters.SetActive(true);
+            // GameCharacters.SetActive(true);
             GameEventUI.SetActive(true);
         }
 
@@ -322,7 +322,7 @@ public class GameModeManager : MonoBehaviour
             MenuManager.Instance.gameObject.SetActive(true);
         }
 
-        GameCharacters.SetActive(false);
+        // GameCharacters.SetActive(false);
         GameEventUI.SetActive(false);
         EventUI.InEvent = false;
     }

@@ -143,16 +143,16 @@ public class CharacterSelectionManager : MonoBehaviour
         player1.SelectButton.gameObject.SetActive(!data.Fixedteammate);
         player2.SelectButton.gameObject.SetActive(false);
 
-        if (data.Fixedteammate && player1.MaxMenber < data.teammates.Length)
-            player1.MaxMenber = data.teammates.Length;
+        if (data.Fixedteammate && player1.MaxMenber < data.teammates.Count)
+            player1.MaxMenber = data.teammates.Count;
         foreach(var c in data.teammates)
         {
-            yield return CreateCharacter(c, player1, null);
+            yield return CreateCharacter(c.character, player1, null);
         }
-        player2.MaxMenber = data.enemys.Length;
+        player2.MaxMenber = data.enemys.Count;
         foreach(var c in data.enemys)
         {
-            yield return CreateCharacter(c, player2, null);
+            yield return CreateCharacter(c.character, player2, null);
         }
 
         StartChose();
@@ -162,7 +162,8 @@ public class CharacterSelectionManager : MonoBehaviour
     
     public void SelectCharacter(Character characterData)// 當選擇角色按鈕被點擊時，生成角色
     {
-        if (currentSelectingPlayer == null || currentSelectingPlayer.Player_characterTransform == null)
+        if (currentSelectingPlayer == null || 
+            currentSelectingPlayer.Player_characterTransform == null)
         {
             Debug.LogWarning("No current player");
             return;
@@ -278,16 +279,16 @@ public class CharacterSelectionManager : MonoBehaviour
         player.PlayerMenbers.gameObject.SetActive(false);
     }
 
-    public void SetCharacterLevel(CharacterHealth character, int originalLevel) // 設定角色等級
-    {
-        int level = Mathf.Max(1, originalLevel);
+    // public void SetCharacterLevel(CharacterHealth character, int originalLevel) // 設定角色等級
+    // {
+    //     int level = Mathf.Max(1, originalLevel);
         
-        character.currentMaxHP += level - 1;
-        character.currentHealth += level - 1;
+    //     character.ChangeMaxHP(level - 1);
+    //     character.currentHealth += level - 1;
 
-        character.currentAttackPower += (level + 1) / 5;
-        character.currentDefense += level / 5;
-    }
+    //     character.ChangeAttackPower((level + 1) / 5);
+    //     character.ChangeDefense(level / 5);
+    // }
     
     public void SelectSkill(Skill skill, CharacterHealth ch)// 生成技能
     {

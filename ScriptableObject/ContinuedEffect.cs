@@ -32,6 +32,9 @@ public enum HoldingEffectTType
     ImmuneHarm,
     ImmuneDamage,
     ImmuneConsumeHP,
+    // 技能失效
+    // InvalidSkill,
+    // InvalidPassiveSkill,
 }
 
 public enum EffectTendency // 效果傾向

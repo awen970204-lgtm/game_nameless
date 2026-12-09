@@ -112,14 +112,6 @@ public static class EffectExecutor
                 if (effect.skill != null)
                     target.LoseSkill(effect.skill);
                 break;
-            case EffectType.InvalidSkill:
-                if (effect.skill != null)
-                    target.InvalidSkill(effect.skill);
-                break;
-            case EffectType.ReplySkill:
-                if (effect.skill != null)
-                    target.ReplySkill(effect.skill);
-                break;
             case EffectType.GetPassiveSkill:
                 if (effect.passiveSkill != null)
                     target.GetPassiveSkill(effect.passiveSkill);
@@ -128,14 +120,14 @@ public static class EffectExecutor
                 if (effect.passiveSkill != null)
                     target.LosePassiveSkill(effect.passiveSkill);
                 break;
-            case EffectType.InvalidPassiveSkill:
-                if (effect.passiveSkill != null)
-                    target.InvalidPassiveSkill(effect.passiveSkill);
-                break;
-            case EffectType.ReplyPassiveSkill:
-                if (effect.passiveSkill != null)
-                    target.ReplyPassiveSkill(effect.passiveSkill);
-                break;
+            // case EffectType.InvalidPassiveSkill:
+            //     if (effect.passiveSkill != null)
+            //         target.InvalidPassiveSkill(effect.passiveSkill);
+            //     break;
+            // case EffectType.ReplyPassiveSkill:
+            //     if (effect.passiveSkill != null)
+            //         target.ReplyPassiveSkill(effect.passiveSkill);
+            //     break;
             // 角色數值
             case EffectType.ChangeAttackPower:
                 target.ChangeAttackPower(value);
@@ -154,6 +146,8 @@ public static class EffectExecutor
             case EffectType.ChangeDamageReduction:
                 target.ChangeDamageReduction(value);
                 break;
+
+            // 持續效果
             case EffectType.GetContinuedEffect:
                 if (effect.continuedEffect != null)
                 {
@@ -172,9 +166,28 @@ public static class EffectExecutor
                     }
                 }
                 break;
+            case EffectType.ClearBenefitContinuedEffect:
+                for(int i = 0 ; i < value; i++)
+                {
+                    var targetEffect = target.effectCtrl.activeEffects
+                        .Find(e => e.effectData.tendency == EffectTendency.Beneficial);
+                    if (targetEffect != null)
+                        yield return target.effectCtrl.LoseContinueEffect(targetEffect.effectData);
+                }
+                break;
+            case EffectType.ClearHarmfulContinuedEffect:
+                for(int i = 0 ; i < value; i++)
+                {
+                    var targetEffect = target.effectCtrl.activeEffects
+                        .Find(e => e.effectData.tendency == EffectTendency.harmful);
+                    if (targetEffect != null)
+                        yield return target.effectCtrl.LoseContinueEffect(targetEffect.effectData);
+                }
+                break;
             // 角色召喚
             case EffectType.SummonTeammate:
-                yield return CharacterSelectionManager.Instance.CreateCharacter(effect.character, target.ownerPlayer, user);
+                yield return CharacterSelectionManager.Instance
+                    .CreateCharacter(effect.character, target.ownerPlayer, user);
                 break;
             case EffectType.SummonEnemy:
                 yield return CharacterSelectionManager.Instance.CreateCharacter(effect.character, 

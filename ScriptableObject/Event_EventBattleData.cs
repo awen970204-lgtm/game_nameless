@@ -6,15 +6,22 @@ public class EventBattleData : ScriptableObject
 {
     public bool FixedLevel = false;
     public bool Fixedteammate = false;
-    public Character[] teammates;
+    public List<CharacterEntry> teammates;
     public int teammateLevel;
 
-    public Character[] enemys;
+    public List<CharacterEntry> enemys;
     public int enemyLevel;
     public Card[] enemyCards;
 
     public bool recordBattle = true;
     public BattleOver[] battleOvers;
+}
+
+[System.Serializable]
+public class CharacterEntry
+{
+    public Character character;
+    public List<ContinuedEffect> startContinueEffect;
 }
 
 [System.Serializable]

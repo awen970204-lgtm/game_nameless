@@ -27,14 +27,11 @@ public enum EffectType
     // 取得狀態
     GetContinuedEffect,
     LoseContinuedEffect,
+    ClearBenefitContinuedEffect,
+    ClearHarmfulContinuedEffect,
     // 偷手牌
     StealCards_Range,
     StealCards_Specific,
-    // 技能失/生效
-    InvalidSkill,
-    ReplySkill,
-    InvalidPassiveSkill,
-    ReplyPassiveSkill,
     // 召喚
     SummonTeammate,
     SummonEnemy,
