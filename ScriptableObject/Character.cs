@@ -18,6 +18,7 @@ public class Character : ScriptableObject
         Church,
         Pirates,
         Magicians,
+        Empire,
     }
 
     public int serialNumber = 0; // 編號

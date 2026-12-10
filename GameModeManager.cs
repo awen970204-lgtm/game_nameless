@@ -64,6 +64,7 @@ public class GameModeManager : MonoBehaviour
         gameMode = GameMode.free;
         GameStarted = true;
         BattleStarted = true;
+        Debug.Log("StartFreeMode");
         StartCoroutine(FreeModeBegin());
     }
     private IEnumerator FreeModeBegin()

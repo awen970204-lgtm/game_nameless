@@ -33,10 +33,10 @@ public class FloorManager : MonoBehaviour
     }
     void Start()
     {
-        backgroundPanel.SetActive(false);
-        floorNumberText.gameObject.SetActive(false);
-        choiceButtunPreb.SetActive(false);
-        choiceTransform.gameObject.SetActive(false);
+        // backgroundPanel.SetActive(false);
+        // floorNumberText.gameObject.SetActive(false);
+        // choiceButtunPreb.SetActive(false);
+        // choiceTransform.gameObject.SetActive(false);
 
         if (!PlayerPrefs.HasKey($"floorNumber"))
         {

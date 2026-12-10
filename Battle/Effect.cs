@@ -48,7 +48,11 @@ public enum TargetValue
     Attact,
     Defense,
 }
-public enum EffectiveTarget{target, Initiator,}
+public enum EffectiveTarget
+{
+    target, 
+    Initiator,
+}
 [System.Serializable]
 public class ValueEntry
 {

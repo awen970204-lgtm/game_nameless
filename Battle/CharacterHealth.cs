@@ -132,13 +132,13 @@ public class CharacterHealth : MonoBehaviour
         }
         TurnManager.Instance?.Register(this);
         // 綁定角色數值
+        team = ownerPlayer.team;
         SetCharacterData(character_data);
+        SetCharacterLevel(level);
 
         AttackPowerText.text = $"{currentAttackPower}";
         DefenseText.text = $"{currentDefense}";
-        team = ownerPlayer.team;
         
-        SetCharacterLevel(level);
         UpdateHealthUI();
     }
     void OnDisable()
@@ -302,19 +302,12 @@ public class CharacterHealth : MonoBehaviour
             Debug.Log($"{character_data.characterName} 死亡");
         }
     }
-
-    private void SetCharacterLevel(int Level) // 設定角色等級
-    {
-        int level = Mathf.Max(1, Level);
-        
-        ChangeMaxHP(level - 1);
-        currentHealth += level - 1;
-
-        ChangeAttackPower((level + 1) / 5);
-        ChangeDefense(level / 5);
-    }
+ 
     private void SetCharacterData(Character character)
     {
+        if (character == null) return;
+
+        Debug.Log($"SetCharacterData_{character.characterName}");
         character_Picture.sprite = character.characterPicture;
         character_Picture.enabled = true;
         character_illustration.sprite = character.characterIllustration;
@@ -327,6 +320,18 @@ public class CharacterHealth : MonoBehaviour
         currentDamageMultiplier = character.damageMultiplier;
         currentDamageReduction = character.damageReduction;
         DrawCardAtTurnStart = character.drawCount;
+    }
+    private void SetCharacterLevel(int Level) // 設定角色等級
+    {
+        Debug.Log($"SetCharacterLevel_{character_data.characterName}");
+
+        int level = Mathf.Max(1, Level);
+        
+        ChangeMaxHP(level - 1);
+        currentHealth = currentHealth + level - 1;
+
+        ChangeAttackPower((level + 1) / 5);
+        ChangeDefense(level / 5);
     }
 
     #region Character Acting
@@ -379,19 +384,7 @@ public class CharacterHealth : MonoBehaviour
     }
     public void ChangeMaxHP(int amount)// 變換血量最大值
     {
-        HoldingEffect holdingEffect = new HoldingEffect
-        {
-            holdingEffectType = HoldingEffectTType.ChangeMaxHP,
-            value = amount,
-            multiplier = 1,
-            consumeTimes = false
-        };
-        HoldingEffectEntry Acting = new HoldingEffectEntry
-        {
-            EffectSource = null,
-            effectEntry = new List<HoldingEffect> {holdingEffect}
-        };
-        ActingEffectEntrys.Add(Acting);
+        ActingEffectEntrys.Add(holdingEffectEntry(amount, 1, HoldingEffectTType.ChangeMaxHP));
         CheckActingEffects();
 
         // 顯示變化
@@ -421,79 +414,48 @@ public class CharacterHealth : MonoBehaviour
     }
     public void ChangeAttackPower(int amount) // 改變攻擊力
     {
-        HoldingEffect holdingEffect = new HoldingEffect
-        {
-            holdingEffectType = HoldingEffectTType.ChangeAttackPower,
-            value = amount,
-            multiplier = 1,
-            consumeTimes = false
-        };
-        HoldingEffectEntry Acting = new HoldingEffectEntry
-        {
-            EffectSource = null,
-            effectEntry = new List<HoldingEffect> {holdingEffect}
-        };
-        ActingEffectEntrys.Add(Acting);
+        ActingEffectEntrys.Add(holdingEffectEntry(amount, 1, HoldingEffectTType.ChangeAttackPower));
         CheckActingEffects();
     }
     public void ChangeHealPower(int amount) // 改變回復力
     {
-        HoldingEffect holdingEffect = new HoldingEffect
-        {
-            holdingEffectType = HoldingEffectTType.ChangeHealPower,
-            value = amount,
-            multiplier = 1,
-            consumeTimes = false
-        };
-        HoldingEffectEntry Acting = new HoldingEffectEntry
-        {
-            EffectSource = null,
-            effectEntry = new List<HoldingEffect> {holdingEffect}
-        };
-        ActingEffectEntrys.Add(Acting);
+        ActingEffectEntrys.Add(holdingEffectEntry(amount, 1, HoldingEffectTType.ChangeHealPower));
         CheckActingEffects();
     }
     public void ChangeDefense(int amount) // 改變防禦力
     {
-        HoldingEffect holdingEffect = new HoldingEffect
-        {
-            holdingEffectType = HoldingEffectTType.ChangeDefense,
-            value = amount,
-            multiplier = 1,
-            consumeTimes = false
-        };
-        HoldingEffectEntry Acting = new HoldingEffectEntry
-        {
-            EffectSource = null,
-            effectEntry = new List<HoldingEffect> {holdingEffect}
-        };
-        ActingEffectEntrys.Add(Acting);
+        ActingEffectEntrys.Add(holdingEffectEntry(amount, 1, HoldingEffectTType.ChangeDefense));
         CheckActingEffects();
     }
     public void ChangeDamageMultiplier(float amount) // 改變攻擊倍率
     {
-        HoldingEffect holdingEffect = new HoldingEffect
-        {
-            holdingEffectType = HoldingEffectTType.ChangeDamageMultiplier,
-            value = 1,
-            multiplier = amount,
-            consumeTimes = false
-        };
-        HoldingEffectEntry Acting = new HoldingEffectEntry
-        {
-            EffectSource = null,
-            effectEntry = new List<HoldingEffect> {holdingEffect}
-        };
-        ActingEffectEntrys.Add(Acting);
+        ActingEffectEntrys.Add(
+            holdingEffectEntry(1, amount, HoldingEffectTType.ChangeDamageMultiplier));
         CheckActingEffects();
     }
     public void ChangeDamageReduction(float amount) // 改變受傷減免
     {
+        ActingEffectEntrys.Add(
+            holdingEffectEntry(1, amount, HoldingEffectTType.ChangeDamageReduction));
+        CheckActingEffects();
+    }
+
+    private HoldingEffectEntry holdingEffectEntry(int amount1, float amount2,
+         HoldingEffectTType type )
+    {
+        ValueEntry valueEntry = new ValueEntry
+        {
+            valueTarget = EffectiveTarget.target,
+            targetValue = TargetValue.None,
+            continuedEffect = null,
+        };
         HoldingEffect holdingEffect = new HoldingEffect
         {
-            holdingEffectType = HoldingEffectTType.ChangeDamageReduction,
-            value = 1,
-            multiplier = amount,
+            holdingEffectType = type,
+            targetValueCharacter = Trigger_Character.None,
+            targetValueEntry = valueEntry,
+            value = amount1,
+            multiplier = amount2,
             consumeTimes = false
         };
         HoldingEffectEntry Acting = new HoldingEffectEntry
@@ -501,8 +463,8 @@ public class CharacterHealth : MonoBehaviour
             EffectSource = null,
             effectEntry = new List<HoldingEffect> {holdingEffect}
         };
-        ActingEffectEntrys.Add(Acting);
-        CheckActingEffects();
+
+        return Acting;
     }
 
     public void CheckActingEffects() // 確認持續生效的效果
@@ -527,6 +489,9 @@ public class CharacterHealth : MonoBehaviour
                 List<CharacterHealth> targets = new List<CharacterHealth>();
                 switch(effectEntry.targetValueCharacter)
                 {
+                    case Trigger_Character.None:
+                        targets.Add(this);
+                        break;
                     case Trigger_Character.Self:
                         targets.Add(this);
                         break;
@@ -597,6 +562,7 @@ public class CharacterHealth : MonoBehaviour
         currentHealPower = pendingHealPower;
         currentDamageMultiplier = Mathf.Max(0, pendingDamageMultiplier);
         currentDamageReduction = pendingDamageReduction;
+        Debug.Log($"check:{currentHealth}/{currentMaxHP}");
     }
     private bool HasHoldingEffectType(HoldingEffectTType type)
     {
@@ -798,6 +764,7 @@ public class CharacterHealth : MonoBehaviour
 
     private void UpdateHealthUI() // 更新血量
     {
+        Debug.Log($"UpdateHealthUI:{currentHealth}/{currentMaxHP}");
         if (healthText != null)
             healthText.text = $"{currentHealth}/{currentMaxHP}";
 

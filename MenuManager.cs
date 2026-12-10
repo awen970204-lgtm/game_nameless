@@ -377,6 +377,7 @@ public class MenuManager : MonoBehaviour
             Character.CharacterCamp.Church => "陣營:教會",
             Character.CharacterCamp.Pirates => "陣營:海盜",
             Character.CharacterCamp.Magicians => "陣營:魔法師",
+            Character.CharacterCamp.Empire => "陣營:帝國",
             _ => "陣營:無",
         };
 

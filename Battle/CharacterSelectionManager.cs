@@ -231,12 +231,12 @@ public class CharacterSelectionManager : MonoBehaviour
         else
             Debug.Log($"Player{player.Player_nunber} 召喚了 {characterData.characterName}");
 
-        // 生成技能按鈕
+        // 生成技能
         foreach (var skill in characterData.skills)
         {
             SelectSkill(skill, ch_H);
         }
-        // 生成被動按鈕
+        // 生成被動
         foreach (var passiveSkill in characterData.passiveSkills)
         {
             SelectPassiveSkill(passiveSkill, ch_H);
