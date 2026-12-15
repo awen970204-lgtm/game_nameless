@@ -12,6 +12,7 @@ public class ContinuedEffectEntry
 public class HoldingEffect
 {
     public HoldingEffectTType holdingEffectType;
+    public ContinuedEffect targetEffect;
     public Trigger_Character targetValueCharacter;
     public List<NeedState> targetNeeds;
     public ValueEntry targetValueEntry;
@@ -28,10 +29,18 @@ public enum HoldingEffectTType
     ChangeHealPower,
     ChangeDefense,
     ChangeDamageReduction,
-    ImmuneBenefit,
-    ImmuneHarm,
     ImmuneDamage,
     ImmuneConsumeHP,
+    ImmuneHeal,
+    ImmuneChangeMaxHP,
+    ImmuneChangeAttackPower,
+    ImmuneChangeDamageMultiplier,
+    ImmuneChangeHealPower,
+    ImmuneChangeDefense,
+    ImmuneChangeDamageReduction,
+    ImmuneBenefit,
+    ImmuneHarm,
+    ImmuneTargetContinueEffect,
     // 技能失效
     // InvalidSkill,
     // InvalidPassiveSkill,

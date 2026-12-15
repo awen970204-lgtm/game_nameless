@@ -32,6 +32,7 @@ public class CharacterSelectionManager : MonoBehaviour
     public static bool PVP_Mode = false;
     public static bool canChoseCharacter = false;
     private EventBattleData currentBattleData;
+    private CharacterHealth lastCreateCharacter;
 
     public static Action<Player, Character> SummonCharacter;
 
@@ -148,13 +149,22 @@ public class CharacterSelectionManager : MonoBehaviour
         foreach(var c in data.teammates)
         {
             yield return CreateCharacter(c.character, player1, null);
+            foreach(var e in c.startContinueEffect)
+            {
+                lastCreateCharacter.ReadyToAddContinueEffect(e);
+            }
         }
         player2.MaxMenber = data.enemys.Count;
         foreach(var c in data.enemys)
         {
             yield return CreateCharacter(c.character, player2, null);
+            foreach(var e in c.startContinueEffect)
+            {
+                lastCreateCharacter.ReadyToAddContinueEffect(e);
+            }
         }
-
+        lastCreateCharacter = null;
+        
         StartChose();
     }
 
@@ -269,6 +279,8 @@ public class CharacterSelectionManager : MonoBehaviour
         }
         // 事件
         TurnManager.Instance.RaiseAnyCharacterEntry(ch_H);
+
+        lastCreateCharacter = ch_H;
     }
 
     public IEnumerator ShowTeamMenbers(Player player) // 顯示隊伍人數

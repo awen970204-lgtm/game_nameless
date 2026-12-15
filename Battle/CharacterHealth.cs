@@ -371,6 +371,13 @@ public class CharacterHealth : MonoBehaviour
     }
     public void Heal(int amount)// 回血
     {
+        if (HasHoldingEffectType(HoldingEffectTType.ImmuneHeal))
+        {
+            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+            ImmuneDamage?.Invoke(this);
+            Debug.Log($"character{character_data.characterName} 免疫了回血");
+            return;
+        }
         currentHealth += amount;
         currentHealth = Mathf.Clamp(currentHealth, -currentMaxHP, currentMaxHP);
         lastHealAmount = amount;
@@ -384,6 +391,13 @@ public class CharacterHealth : MonoBehaviour
     }
     public void ChangeMaxHP(int amount)// 變換血量最大值
     {
+        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeMaxHP))
+        {
+            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+            ImmuneDamage?.Invoke(this);
+            Debug.Log($"character{character_data.characterName} 免疫了變換血量最大值");
+            return;
+        }
         ActingEffectEntrys.Add(holdingEffectEntry(amount, 1, HoldingEffectTType.ChangeMaxHP));
         CheckActingEffects();
 
@@ -414,27 +428,57 @@ public class CharacterHealth : MonoBehaviour
     }
     public void ChangeAttackPower(int amount) // 改變攻擊力
     {
+        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeAttackPower))
+        {
+            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+            Debug.Log($"character{character_data.characterName} 免疫了改變攻擊力");
+            return;
+        }
         ActingEffectEntrys.Add(holdingEffectEntry(amount, 1, HoldingEffectTType.ChangeAttackPower));
         CheckActingEffects();
     }
     public void ChangeHealPower(int amount) // 改變回復力
     {
+        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeHealPower))
+        {
+            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+            Debug.Log($"character{character_data.characterName} 免疫了改變回復力");
+            return;
+        }
         ActingEffectEntrys.Add(holdingEffectEntry(amount, 1, HoldingEffectTType.ChangeHealPower));
         CheckActingEffects();
     }
     public void ChangeDefense(int amount) // 改變防禦力
     {
+        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeDefense))
+        {
+            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+            Debug.Log($"character{character_data.characterName} 免疫了改變防禦力");
+            return;
+        }
         ActingEffectEntrys.Add(holdingEffectEntry(amount, 1, HoldingEffectTType.ChangeDefense));
         CheckActingEffects();
     }
     public void ChangeDamageMultiplier(float amount) // 改變攻擊倍率
     {
+        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeDamageMultiplier))
+        {
+            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+            Debug.Log($"character{character_data.characterName} 免疫了改變攻擊倍率");
+            return;
+        }
         ActingEffectEntrys.Add(
             holdingEffectEntry(1, amount, HoldingEffectTType.ChangeDamageMultiplier));
         CheckActingEffects();
     }
     public void ChangeDamageReduction(float amount) // 改變受傷減免
     {
+        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeDamageReduction))
+        {
+            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+            Debug.Log($"character{character_data.characterName} 免疫了改變受傷減免");
+            return;
+        }
         ActingEffectEntrys.Add(
             holdingEffectEntry(1, amount, HoldingEffectTType.ChangeDamageReduction));
         CheckActingEffects();
@@ -452,6 +496,7 @@ public class CharacterHealth : MonoBehaviour
         HoldingEffect holdingEffect = new HoldingEffect
         {
             holdingEffectType = type,
+            targetEffect = null,
             targetValueCharacter = Trigger_Character.None,
             targetValueEntry = valueEntry,
             value = amount1,
@@ -534,22 +579,30 @@ public class CharacterHealth : MonoBehaviour
                     switch(effectEntry.holdingEffectType)
                     {
                         case HoldingEffectTType.ChangeMaxHP:
-                            pendingMaxHP += Mathf.RoundToInt(finalValue);
+                            if (!HasHoldingEffectType(HoldingEffectTType.ImmuneChangeMaxHP))
+                                pendingMaxHP += Mathf.RoundToInt(finalValue);
                             break;
                         case HoldingEffectTType.ChangeAttackPower:
-                            pendingAttact += Mathf.RoundToInt(finalValue);
+                            if (!HasHoldingEffectType(HoldingEffectTType.ImmuneChangeAttackPower))
+                                pendingAttact += Mathf.RoundToInt(finalValue);
                             break;
                         case HoldingEffectTType.ChangeDamageMultiplier:
-                            pendingDamageMultiplier += finalValue;
+                            if (!HasHoldingEffectType(HoldingEffectTType
+                                .ImmuneChangeDamageMultiplier))
+                                pendingDamageMultiplier += finalValue;
                             break;
                         case HoldingEffectTType.ChangeHealPower:
-                            pendingHealPower += Mathf.RoundToInt(finalValue);
+                            if (!HasHoldingEffectType(HoldingEffectTType.ImmuneChangeHealPower))
+                                pendingHealPower += Mathf.RoundToInt(finalValue);
                             break;
                         case HoldingEffectTType.ChangeDefense:
-                            pendingDefense += Mathf.RoundToInt(finalValue);
+                            if (!HasHoldingEffectType(HoldingEffectTType.ImmuneChangeDefense))
+                                pendingDefense += Mathf.RoundToInt(finalValue);
                             break;
                         case HoldingEffectTType.ChangeDamageReduction:
-                            pendingDamageReduction += finalValue;
+                            if (!HasHoldingEffectType(HoldingEffectTType
+                                .ImmuneChangeDamageReduction))
+                                pendingDamageReduction += finalValue;
                             break;
                     }
                 }

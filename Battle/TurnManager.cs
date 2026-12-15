@@ -19,6 +19,7 @@ public class TurnManager : MonoBehaviour
     public GameObject checkButton;
     public GameObject endTurnButton;
     public GameObject battleOverPanel;
+    public TMP_Text battleOverText;
 
     public GameObject turnStartPanel;
     public TMP_Text turnStartText;
@@ -1087,55 +1088,46 @@ public class TurnManager : MonoBehaviour
         {
             playerVictory = true;
             IsBattleOver = true;
-            battleOverPanel.transform.GetChild(0).GetChild(1).gameObject.SetActive(true);
-            battleOverPanel.transform.GetChild(0).GetChild(2).gameObject.SetActive(false);
+            battleOverText.color = Color.black;
             if (GameModeManager.Instance.gameMode == GameMode.story)
             {
-                UpdateTurnText("玩家勝利");
                 Debug.Log("玩家勝利");
-                battleOverPanel.GetComponentInChildren<TMP_Text>().text = "玩家勝利";
+                battleOverText.text = "戰鬥勝利";
             }
             else
             {
-                UpdateTurnText("隊伍 1 勝利");
                 Debug.Log("隊伍 1 勝利");
-                battleOverPanel.GetComponentInChildren<TMP_Text>().text = "隊伍 1 勝利";
+                battleOverText.text = "隊伍 1 勝利";
             }
             battleOverPanel.SetActive(true);
         }
         else if (turnOrder.All(c => c.team == TeamID.Team2))
         {
             playerVictory = false;
-            UpdateTurnText("隊伍 2 勝利");
+            battleOverText.color = Color.black;
             Debug.Log("隊伍 2 勝利");
             IsBattleOver = true;
             battleOverPanel.SetActive(true);
-            battleOverPanel.transform.GetChild(0).GetChild(1).gameObject.SetActive(true);
-            battleOverPanel.transform.GetChild(0).GetChild(2).gameObject.SetActive(false);
-            battleOverPanel.GetComponentInChildren<TMP_Text>().text = "隊伍 2 勝利";
+            battleOverText.text = "隊伍 2 勝利";
         }
         else if (turnOrder.All(c => c.team == TeamID.Enemy))
         {
             playerVictory = false;
-            UpdateTurnText("敵人勝利");
+            battleOverText.color = Color.red;
             Debug.Log("敵人勝利");
             IsBattleOver = true;
             battleOverPanel.SetActive(true);
-            battleOverPanel.transform.GetChild(0).GetChild(1).gameObject.SetActive(false);
-            battleOverPanel.transform.GetChild(0).GetChild(2).gameObject.SetActive(true);
-            battleOverPanel.GetComponentInChildren<TMP_Text>().text = "敵人勝利";
+            battleOverText.text = "戰鬥失敗";
         }
     }
     public void ForceEndBattle()
     {
         playerVictory = false;
-        UpdateTurnText("強制結束");
+        battleOverText.color = Color.black;
         Debug.Log("強制結束");
         IsBattleOver = true;
         battleOverPanel.SetActive(true);
-        battleOverPanel.transform.GetChild(0).GetChild(1).gameObject.SetActive(false);
-        battleOverPanel.transform.GetChild(0).GetChild(2).gameObject.SetActive(true);
-        battleOverPanel.GetComponentInChildren<TMP_Text>().text = "撤退";
+        battleOverText.text = "撤退";
     }
 
     #endregion

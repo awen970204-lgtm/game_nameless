@@ -11,7 +11,13 @@ public class LoadingManager : MonoBehaviour
     public Image background;
     public Image progressBar;
     public TMP_Text progressText;
+    public AudioSource audioSource;
     private Coroutine loading = null;
+
+    void Start()
+    {
+        background.GetComponent<Button>().onClick.AddListener(()=> StartLoadingGame());
+    }
 
     public void StartLoadingGame()
     {
@@ -19,12 +25,15 @@ public class LoadingManager : MonoBehaviour
         {
             background.transform.GetChild(0).gameObject.SetActive(true);
             background.transform.GetChild(1).gameObject.SetActive(false);
+            if (audioSource != null)
+                audioSource.Play();
             loading = StartCoroutine(LoadingGame());
         }
     }
 
     private IEnumerator LoadingGame()
     {
+        Debug.Log("LoadingGame");
         AsyncOperation operation = SceneManager.LoadSceneAsync(1);
         operation.allowSceneActivation = false;
         while (!operation.isDone)

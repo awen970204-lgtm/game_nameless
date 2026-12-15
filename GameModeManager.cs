@@ -189,7 +189,8 @@ public class GameModeManager : MonoBehaviour
         EventUI.Instance?.BattleBegin(data);
         ToolController.isPause = false;
 
-        yield return new WaitUntil(()=> TurnManager.Instance != null && CharacterSelectionManager.Instance != null);
+        yield return new WaitUntil(()=> TurnManager.Instance != null 
+            && CharacterSelectionManager.Instance != null);
         CharacterSelectionManager.Instance.SetStoryCharacter(data);
     }
 

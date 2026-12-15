@@ -349,7 +349,20 @@ public class EventUI : MonoBehaviour
         var line = lastDialogueData.lines[currentIndex];
 
         speakerText.text = line.speaker;
-        portraitImage.sprite = line.Illustration;
+        if (line.Illustration != null)
+        {
+            portraitImage.sprite = line.Illustration;
+            Color c = portraitImage.color;
+            c.a = 1;
+            portraitImage.color = c;
+        }
+        else
+        {
+            Color c = portraitImage.color;
+            c.a = 0;
+            portraitImage.color = c;
+        }
+
         fullText = line.content;
 
         contentText.text = "";
