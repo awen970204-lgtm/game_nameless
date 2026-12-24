@@ -13,6 +13,7 @@ public class HoldingEffect
 {
     public HoldingEffectTType holdingEffectType;
     public ContinuedEffect targetEffect;
+    public Character characterData;
     public Trigger_Character targetValueCharacter;
     public List<NeedState> targetNeeds;
     public ValueEntry targetValueEntry;
@@ -41,6 +42,8 @@ public enum HoldingEffectTType
     ImmuneBenefit,
     ImmuneHarm,
     ImmuneTargetContinueEffect,
+    ImmuneImmediateDeath,
+    Transformation,
     // 技能失效
     // InvalidSkill,
     // InvalidPassiveSkill,

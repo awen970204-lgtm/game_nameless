@@ -29,6 +29,7 @@ public class CharacterHealth : MonoBehaviour
     [HideInInspector] public CharacterHealth summoner;
 
     [Header("CharacterSystems")]
+    public Character character_data_basic;
     public Character character_data;
     public TeamID team;
     public ContinuedEffectCtrl effectCtrl;
@@ -124,7 +125,7 @@ public class CharacterHealth : MonoBehaviour
     } 
     void Start()
     {
-        if (character_data == null)
+        if (character_data_basic == null)
         {
             Debug.LogError("no Character data!");
             gameObject.SetActive(false);
@@ -133,8 +134,9 @@ public class CharacterHealth : MonoBehaviour
         TurnManager.Instance?.Register(this);
         // 綁定角色數值
         team = ownerPlayer.team;
-        SetCharacterData(character_data);
+        SetCharacterData(character_data_basic);
         SetCharacterLevel(level);
+        currentHealth = character_data.characterStartHP + level - 1;
 
         AttackPowerText.text = $"{currentAttackPower}";
         DefenseText.text = $"{currentDefense}";
@@ -276,50 +278,64 @@ public class CharacterHealth : MonoBehaviour
     {
         if (currentHealth <= 0 && IsAlive)
         {
-            IsAlive = false;
-            if (usingCard != null)
-            {
-                var card = usingCard.card_data;
-
-                ownerPlayer.hand.Remove(card);
-                ownerPlayer.handUI.Remove(usingCard);
-                
-                WaitCardManager.Instance.UnregisterCard(usingCard);
-                
-                Destroy(usingCard);
-            }
-            // foreach(var skill in new List<Skill>(currentSkills))
-            // {
-            //     LoseSkill(skill);
-            // }
-            // foreach(var passiveSkill in new List<PassiveSkill>(currentPassiveSkills))
-            // {
-            //     LosePassiveSkill(passiveSkill);
-            // }
-
-            TurnManager.Instance.RaiseAnyCharacterDead(this);
-            TurnManager.Instance?.Unregister(this);
-            Debug.Log($"{character_data.characterName} 死亡");
+            CharacterDeath();
         }
     }
+    private void CharacterDeath()
+    {
+        IsAlive = false;
+        if (usingCard != null)
+        {
+            var card = usingCard.card_data;
+
+            ownerPlayer.hand.Remove(card);
+            ownerPlayer.handUI.Remove(usingCard);
+            
+            WaitCardManager.Instance.UnregisterCard(usingCard);
+            
+            Destroy(usingCard);
+        }
+        TurnManager.Instance.RaiseAnyCharacterDead(this);
+        TurnManager.Instance?.Unregister(this);
+        Debug.Log($"{character_data.characterName} 死亡");
+    }
  
-    private void SetCharacterData(Character character)
+    private void SetCharacterData(Character character) // 設定角色
     {
         if (character == null) return;
 
         Debug.Log($"SetCharacterData_{character.characterName}");
+        character_data = character;
         character_Picture.sprite = character.characterPicture;
         character_Picture.enabled = true;
         character_illustration.sprite = character.characterIllustration;
 
         currentMaxHP = character.characterMaxHP;
-        currentHealth = character.characterStartHP;
         currentAttackPower = character.attackPower;
         currentHealPower = character.healPower;
         currentDefense = character.defense;
         currentDamageMultiplier = character.damageMultiplier;
         currentDamageReduction = character.damageReduction;
         DrawCardAtTurnStart = character.drawCount;
+
+        // 生成技能
+        foreach (var skill in currentSkills)
+        {
+            CharacterSelectionManager.Instance.RemoveSkill(skill, this);
+        }
+        foreach (var skill in character.skills)
+        {
+            CharacterSelectionManager.Instance.SelectSkill(skill, this);
+        }
+        // 生成被動
+        foreach (var passiveSkill in currentPassiveSkills)
+        {
+            CharacterSelectionManager.Instance.RemovePassiveSkill(passiveSkill, this);
+        }
+        foreach (var passiveSkill in character.passiveSkills)
+        {
+            CharacterSelectionManager.Instance.SelectPassiveSkill(passiveSkill, this);
+        }
     }
     private void SetCharacterLevel(int Level) // 設定角色等級
     {
@@ -328,7 +344,6 @@ public class CharacterHealth : MonoBehaviour
         int level = Mathf.Max(1, Level);
         
         ChangeMaxHP(level - 1);
-        currentHealth = currentHealth + level - 1;
 
         ChangeAttackPower((level + 1) / 5);
         ChangeDefense(level / 5);
@@ -339,9 +354,9 @@ public class CharacterHealth : MonoBehaviour
     {
         yield return injured.TakeDamage(damage, this);
     }
-    public IEnumerator TakeDamage(int damage, CharacterHealth attacker)// 受到傷害
+    public IEnumerator TakeDamage(int damage, CharacterHealth attacker) // 受到傷害
     {
-        if (HasHoldingEffectType(HoldingEffectTType.ImmuneDamage))
+        if (ConsumeHoldingEffectTrigger(HoldingEffectTType.ImmuneDamage, 1))
         {
             ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
             ImmuneDamage?.Invoke(this);
@@ -369,9 +384,9 @@ public class CharacterHealth : MonoBehaviour
 
         yield return new WaitForSeconds(0.1f);
     }
-    public void Heal(int amount)// 回血
+    public void Heal(int amount) // 回血
     {
-        if (HasHoldingEffectType(HoldingEffectTType.ImmuneHeal))
+        if (ConsumeHoldingEffectTrigger(HoldingEffectTType.ImmuneHeal, 1))
         {
             ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
             ImmuneDamage?.Invoke(this);
@@ -389,9 +404,9 @@ public class CharacterHealth : MonoBehaviour
         // 是否擊殺
         if (currentHealth > 0) killer = null;
     }
-    public void ChangeMaxHP(int amount)// 變換血量最大值
+    public void ChangeMaxHP(int amount) // 變換血量最大值
     {
-        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeMaxHP))
+        if (ConsumeHoldingEffectTrigger(HoldingEffectTType.ImmuneChangeMaxHP, 1))
         {
             ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
             ImmuneDamage?.Invoke(this);
@@ -409,9 +424,9 @@ public class CharacterHealth : MonoBehaviour
             ownerPlayer.ShowFloatingText($"-{change}", Color.purple, this);
         UpdateHealthUI();
     }
-    public void ConsumeHP(int amount)// 消耗血量
+    public void ConsumeHP(int amount) // 消耗血量
     {
-        if (HasHoldingEffectType(HoldingEffectTType.ImmuneConsumeHP))
+        if (ConsumeHoldingEffectTrigger(HoldingEffectTType.ImmuneConsumeHP, 1))
         {
             ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
             Debug.Log($"character{character_data.characterName} 免疫了消耗血量");
@@ -428,7 +443,7 @@ public class CharacterHealth : MonoBehaviour
     }
     public void ChangeAttackPower(int amount) // 改變攻擊力
     {
-        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeAttackPower))
+        if (ConsumeHoldingEffectTrigger(HoldingEffectTType.ImmuneChangeAttackPower, 1))
         {
             ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
             Debug.Log($"character{character_data.characterName} 免疫了改變攻擊力");
@@ -439,7 +454,7 @@ public class CharacterHealth : MonoBehaviour
     }
     public void ChangeHealPower(int amount) // 改變回復力
     {
-        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeHealPower))
+        if (ConsumeHoldingEffectTrigger(HoldingEffectTType.ImmuneChangeHealPower, 1))
         {
             ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
             Debug.Log($"character{character_data.characterName} 免疫了改變回復力");
@@ -450,7 +465,7 @@ public class CharacterHealth : MonoBehaviour
     }
     public void ChangeDefense(int amount) // 改變防禦力
     {
-        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeDefense))
+        if (ConsumeHoldingEffectTrigger(HoldingEffectTType.ImmuneChangeDefense, 1))
         {
             ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
             Debug.Log($"character{character_data.characterName} 免疫了改變防禦力");
@@ -461,7 +476,7 @@ public class CharacterHealth : MonoBehaviour
     }
     public void ChangeDamageMultiplier(float amount) // 改變攻擊倍率
     {
-        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeDamageMultiplier))
+        if (ConsumeHoldingEffectTrigger(HoldingEffectTType.ImmuneChangeDamageMultiplier, 1))
         {
             ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
             Debug.Log($"character{character_data.characterName} 免疫了改變攻擊倍率");
@@ -473,7 +488,7 @@ public class CharacterHealth : MonoBehaviour
     }
     public void ChangeDamageReduction(float amount) // 改變受傷減免
     {
-        if (HasHoldingEffectType(HoldingEffectTType.ImmuneChangeDamageReduction))
+        if (ConsumeHoldingEffectTrigger(HoldingEffectTType.ImmuneChangeDamageReduction, 1))
         {
             ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
             Debug.Log($"character{character_data.characterName} 免疫了改變受傷減免");
@@ -483,7 +498,20 @@ public class CharacterHealth : MonoBehaviour
             holdingEffectEntry(1, amount, HoldingEffectTType.ChangeDamageReduction));
         CheckActingEffects();
     }
+    public void ImmediateDeath(CharacterHealth trigger) // 受到即死
+    {
+        if (ConsumeHoldingEffectTrigger(HoldingEffectTType.ImmuneImmediateDeath, 1))
+        {
+            ownerPlayer.ShowFloatingText($"免疫", Color.black, this);
+            ImmuneDamage?.Invoke(this);
+            Debug.Log($"character{character_data.characterName} 免疫了即死");
+            return;
+        }
+        killer = trigger;
+        CharacterDeath();
+    }
 
+    // 添加持續效果
     private HoldingEffectEntry holdingEffectEntry(int amount1, float amount2,
          HoldingEffectTType type )
     {
@@ -526,6 +554,8 @@ public class CharacterHealth : MonoBehaviour
              character_data.healPower,
              character_data.damageMultiplier,
              character_data.damageReduction);
+
+        bool transformation = (character_data != character_data_basic);
 
         foreach(var AE in ActingEffectEntrys)
         {
@@ -604,11 +634,26 @@ public class CharacterHealth : MonoBehaviour
                                 .ImmuneChangeDamageReduction))
                                 pendingDamageReduction += finalValue;
                             break;
+                        case HoldingEffectTType.Transformation:
+                            if (effectEntry.characterData == null)
+                            {
+                                Debug.LogWarning("no transformation character");
+                            }
+                            if (!transformation && effectEntry.characterData != null)
+                            {
+                                SetCharacterData(effectEntry.characterData);
+                                currentHealth = character_data.characterStartHP + level - 1;
+                            }
+                            break;
                     }
                 }
             }
         }
 
+        if (!HasHoldingEffectType(HoldingEffectTType.Transformation) && transformation)
+        {
+            SetCharacterData(character_data_basic);
+        }
         currentMaxHP = Mathf.Max(0, pendingMaxHP);
         currentAttackPower = pendingAttact;
         currentDefense = pendingDefense;
@@ -635,7 +680,7 @@ public class CharacterHealth : MonoBehaviour
                             continue;
                         }
 
-                        AE.EffectSource.triggerCount += 1;
+                        // AE.EffectSource.triggerCount += 1;
                         return true;
                     }
                     else return true;
@@ -643,6 +688,40 @@ public class CharacterHealth : MonoBehaviour
             }
         }
         return false;
+    }
+    private bool ConsumeHoldingEffectTrigger(HoldingEffectTType type, int amount)
+    {
+        if (amount <= 0) return false;
+
+        bool consumedAny = false;
+
+        foreach (var entry in ActingEffectEntrys)
+        {
+            if (entry?.effectEntry == null) continue;
+
+            foreach (var effectEntry in entry.effectEntry)
+            {
+                if (effectEntry.holdingEffectType != type || !effectEntry.consumeTimes)
+                    continue;
+
+                var source = entry.EffectSource;
+                if (source == null) continue;
+
+                // 若有啟用次數上限且已達上限，就不再累加
+                if (source.effectData != null &&
+                    source.effectData.LimitedTimes &&
+                    source.triggerCount >= source.effectData.TriggerTimes)
+                {
+                    continue;
+                }
+
+                source.triggerCount += amount;
+                consumedAny = true;
+                return true;
+            }
+        }
+
+        return consumedAny;
     }
 
     #region Skill

@@ -222,6 +222,7 @@ public class CharacterSelectionManager : MonoBehaviour
         player.playerCharacters.Insert(insertIndex, ch_H);
         go.transform.SetSiblingIndex(insertIndex);
         // 設定屬性
+        ch_H.character_data_basic = characterData;
         ch_H.character_data = characterData;
         if (player.Player_nunber == 1)
             ch_H.team = TeamID.Team1;
@@ -240,17 +241,6 @@ public class CharacterSelectionManager : MonoBehaviour
             Debug.Log($"Player{player.Player_nunber} 選擇了 {characterData.characterName}");
         else
             Debug.Log($"Player{player.Player_nunber} 召喚了 {characterData.characterName}");
-
-        // 生成技能
-        foreach (var skill in characterData.skills)
-        {
-            SelectSkill(skill, ch_H);
-        }
-        // 生成被動
-        foreach (var passiveSkill in characterData.passiveSkills)
-        {
-            SelectPassiveSkill(passiveSkill, ch_H);
-        }
 
         go.SetActive(true);
 

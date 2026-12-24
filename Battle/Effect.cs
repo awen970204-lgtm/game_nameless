@@ -35,6 +35,8 @@ public enum EffectType
     // 召喚
     SummonTeammate,
     SummonEnemy,
+    // 即死
+    ImmediateDeath,
 }
 public enum TargetValue
 {

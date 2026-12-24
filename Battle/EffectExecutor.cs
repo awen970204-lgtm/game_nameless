@@ -196,6 +196,10 @@ public static class EffectExecutor
                     CharacterSelectionManager.Instance.player1,
                     user);
                 break;
+            // 即死
+            case EffectType.ImmediateDeath:
+                target.ImmediateDeath(user);
+                break;
         }
     }
     
